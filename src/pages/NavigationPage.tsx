@@ -558,22 +558,32 @@ export const NavigationPage: React.FC<NavigationPageProps> = ({
         </div>
       </div>
 
-      {/* Optional Experimental Camera Overlay */}
-      {cameraOpen && activeRoute?.valid && (
-        <CameraMode
-          currentStep={
-            activeRoute.steps[currentStepIndex] ?? activeRoute.steps[0]
-          }
-          destinationNode={endNode}
-          remainingSteps={Math.max(
-            0,
-            activeRoute.steps.length - 1 - currentStepIndex
-          )}
-          language={settings.language}
-          onNextStep={() => handleStepTo(currentStepIndex + 1)}
-          onClose={() => setCameraOpen(false)}
-        />
-      )}
+      {/* Live Camera & 3D AR Directional Navigation */}
+      {cameraOpen && activeRoute?.valid && (() => {
+        const activeStep = activeRoute.steps[currentStepIndex] ?? activeRoute.steps[0];
+        const currNode = nodeMap.get(activeStep.nodeId);
+        const nxtNode = activeStep.nextNodeId ? nodeMap.get(activeStep.nextNodeId) : undefined;
+        const currFloor = currNode ? floors.find((f) => f.id === currNode.floorId) : undefined;
+
+        return (
+          <CameraMode
+            currentStep={activeStep}
+            currentNode={currNode}
+            nextNode={nxtNode}
+            destinationNode={endNode}
+            currentFloor={currFloor}
+            remainingSteps={Math.max(
+              0,
+              activeRoute.steps.length - 1 - currentStepIndex
+            )}
+            hasArrived={hasArrived}
+            language={settings.language}
+            onNextStep={() => handleStepTo(currentStepIndex + 1)}
+            onPrevStep={() => handleStepTo(currentStepIndex - 1)}
+            onClose={() => setCameraOpen(false)}
+          />
+        );
+      })()}
     </div>
   );
 };
